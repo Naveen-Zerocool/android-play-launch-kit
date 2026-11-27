@@ -1,0 +1,55 @@
+# YouTube upload kit: {{APP_NAME}} promo video
+
+> Files: `video/promo.mp4`, `video/promo.{{locale}}.srt`, `youtube-thumbnail.jpg`
+
+## Title (at most 100 chars)
+({{N}}/100)
+<!-- LK:yt_title -->
+{{AppName – primary keyword phrase | Android app}}
+<!-- /LK -->
+
+Alternatives: {{2 variants with counts}}
+
+## Description (at most 5000 chars; no < > characters)
+<!-- LK:yt_description -->
+{{Lines 1–2: hook + primary keyword, shown above the fold}}
+
+{{Short paragraph: what the app does and who it's for}}
+
+Chapters
+00:00 {{Intro}}
+00:0X {{Feature 1}}
+00:XX {{Feature 2}}
+00:XX {{Feature 3}}
+
+{{Google Play: PLAY_URL — the user must supply the real listing URL; leave this placeholder until then}}
+Privacy policy: {{URL}}
+Support: {{email or URL}}
+
+#{{hashtag1}} #{{hashtag2}} #{{hashtag3}}
+<!-- /LK -->
+
+## Tags (at most 500 chars in total)
+<!-- LK:yt_tags -->
+{{exact keyword}}, {{variant}}, {{brand}}, {{category}} app, android app, …
+<!-- /LK -->
+
+## Upload settings
+| Setting | Value | Why |
+|---|---|---|
+| Visibility | **Public** or **Unlisted** | Play can't embed private videos |
+| Monetization | **Off** | Play requires an ad-free preview video |
+| Audience | Made for kids: {{truthful answer}} | YouTube requirement |
+| Age restriction | **None** | Play rejects age-restricted videos |
+| Allow embedding | **On** | Play embeds the player |
+| Category | {{Science & Technology / Education / …}} | |
+| Video language and caption language | {{locale}} | |
+| Subtitles | Upload `promo.{{locale}}.srt` | Captions for muted autoplay and accessibility |
+| Thumbnail | Upload `youtube-thumbnail.jpg` | Requires a verified account |
+| Music | Generated locally by the skill, royalty-free | No Content ID claims |
+| Playlist | {{optional, e.g. "AppName tutorials"}} | |
+
+## After upload
+1. Copy `https://www.youtube.com/watch?v=VIDEO_ID`, the plain URL with no `&t=`, playlist or shorts link.
+2. In Play Console, go to Main store listing → Video, then paste and save.
+3. Open the listing preview and confirm the video and the feature graphic overlay look right.

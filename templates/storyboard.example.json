@@ -1,0 +1,20 @@
+{
+  "_comment": "Copy to play-store-assets/video/storyboard.json. Rules: real app footage must start within the first 10 s and make up >=80% of the video; only the first 30 s autoplay (muted on Play) so put the core value first and make captions carry the message; no calls-to-action ('download now'), no ranking/price/promo words, no store badges, no device hardware imagery. Total 30-120 s. Drop the voiceover keys if voiceover wasn't selected.",
+  "transition": 0.4,
+  "music": "video/music.wav",
+  "music_volume": 0.3,
+  "segments": [
+    {"type": "card", "src": "video/cards/intro.png", "duration": 2.0, "caption": "Meal planning, simplified"},
+    {"type": "clip", "src": "raw/clips/phone_onboarding.mp4", "start": 0.5, "end": 8.0,
+     "caption": "Set up your week in seconds", "voiceover": "Set up your whole week in seconds."},
+    {"type": "clip", "src": "raw/clips/phone_add_recipe.mp4", "start": 0, "end": 9.0,
+     "caption": "Save recipes you love", "voiceover": "Save the recipes you love, with every step in one place."},
+    {"type": "image", "src": "raw/phone/02_list.png", "duration": 4.0,
+     "caption": "Auto-built shopping lists", "voiceover": "Your shopping list builds itself."},
+    {"type": "clip", "src": "raw/clips/tablet10_overview.mp4", "start": 0, "end": 8.0,
+     "caption": "Made for tablets too"},
+    {"type": "image", "src": "raw/phone/04_stats.png", "duration": 4.0,
+     "caption": "Track healthy habits", "voiceover": "And see your healthy habits grow."},
+    {"type": "card", "src": "video/cards/end.png", "duration": 3.0, "caption": "AppName"}
+  ]
+}

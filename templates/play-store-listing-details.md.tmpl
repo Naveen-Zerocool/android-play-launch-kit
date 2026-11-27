@@ -1,0 +1,79 @@
+# Play Store listing: {{APP_NAME}}
+
+> Generated {{DATE}} by android-play-launch-kit. Policy verified live {{POLICY_DATE}}.
+> Text inside `<!-- LK:... -->` blocks is what goes into Play Console. The validator checks those blocks, so keep the markers.
+
+## App name (at most 30 chars)
+**Recommended** ({{N}}/30):
+<!-- LK:app_name -->
+{{App name}}
+<!-- /LK -->
+
+Alternatives:
+| Variant | Chars | Rationale |
+|---|---|---|
+| {{…}} | {{n}} | {{keyword / brand trade-off}} |
+
+## Short description (at most 80 chars)
+**Recommended** ({{N}}/80):
+<!-- LK:short_description -->
+{{Short description}}
+<!-- /LK -->
+
+Alternatives:
+| Variant | Chars |
+|---|---|
+| {{…}} | {{n}} |
+
+## Full description (at most 4000 chars)
+({{N}}/4000)
+<!-- LK:full_description -->
+{{Full description, plain text with line breaks and • bullets}}
+<!-- /LK -->
+
+## Category
+<!-- LK:category -->
+{{Exact Play category name}}
+<!-- /LK -->
+- **Why:** {{rationale}}
+- **Alternative:** {{category}}, because {{why not chosen}}
+
+## Tags (up to 5)
+<!-- LK:tags -->
+{{tag 1}}, {{tag 2}}, {{tag 3}}
+<!-- /LK -->
+
+## Keyword map (ASO)
+| Keyword | Priority | Used in | Notes |
+|---|---|---|---|
+| {{primary}} | Primary | title, short, full ×3 | {{…}} |
+
+## Graphic asset alt text (at most 140 chars each)
+- Feature graphic: {{…}}
+- Screenshots 1–N: {{…}}
+
+## Store settings and contact
+- Contact email: {{ask user}} · Website: {{ask user}} · Privacy policy URL: {{ask user; required}}
+
+## Policy and declaration checklist (user completes in Play Console)
+- [ ] Data safety form. Detected: {{data types from SDK and permission analysis}}
+- [ ] Content rating questionnaire (IARC). Expected: {{…}}
+- [ ] Target audience and content. {{…}}
+- [ ] Contains ads: {{yes/no}} · In-app purchases: {{yes/no}}
+- [ ] App access: reviewer test credentials, if there's a login
+- [ ] Sensitive permission declarations: {{list}}
+- [ ] Account deletion URL, if the app has accounts
+- [ ] Other declarations as they apply: {{financial / health / government / news / AI content}}
+
+## Localization notes
+{{per-locale guidance; translated listings go in Play Console → Store presence → Translations}}
+
+## Upload map (Play Console → Grow users → Store presence → Main store listing)
+| Field | File |
+|---|---|
+| App icon | `icon-512.png` |
+| Feature graphic | `feature-graphic.png` |
+| Phone screenshots | `screenshots/phone/*.png` |
+| 7-inch tablet | `screenshots/tablet7/*.png` |
+| 10-inch tablet | `screenshots/tablet10/*.png` |
+| Video | YouTube URL (see `youtube-metadata.md`) |

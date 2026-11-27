@@ -1,0 +1,6 @@
+# Installed into the skill's private .venv by `python scripts/launchkit.py install`.
+# All packages come from PyPI; Playwright's Chromium comes from Playwright's official CDN.
+pillow>=10.4
+numpy>=1.26
+playwright>=1.45
+imageio-ffmpeg>=0.5   # fallback ffmpeg binary if no system ffmpeg is installed

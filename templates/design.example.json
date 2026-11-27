@@ -1,0 +1,45 @@
+{
+  "_comment": "Copy to play-store-assets/design.json. Paths are relative to play-store-assets/. Text values may be a string or {\"en-US\": \"...\", \"de-DE\": \"...\"}. Rules: no 'best', '#1', 'top', 'new', 'free', 'sale', '% off', no 'download/install/try now', no store badges, no other brands. Phone captions <= ~6 words, benefit-led.",
+  "brand": {
+    "primary": "#3D5AFE",
+    "secondary": "#7C4DFF",
+    "accent": "#00E5FF",
+    "text": "#FFFFFF",
+    "font": "Inter",
+    "gradient_angle": 135,
+    "icon": "raw/icon-512.png",
+    "offline_fonts": false
+  },
+  "feature_graphic": {
+    "headline": "Plan meals in minutes",
+    "subline": "Recipes, lists and reminders in one place",
+    "screenshot_1": "raw/phone/01_home.png",
+    "screenshot_2": "raw/phone/03_detail.png"
+  },
+  "screenshots": {
+    "phone": [
+      {"src": "raw/phone/01_home.png", "caption": "Your week at a glance", "sub": "Everything planned in one view"},
+      {"src": "raw/phone/02_list.png", "caption": "Shop smarter"},
+      {"src": "raw/phone/03_detail.png", "caption": "Step-by-step recipes"},
+      {"src": "raw/phone/04_stats.png", "caption": "Track your habits"}
+    ],
+    "tablet7": [
+      {"src": "raw/tablet7/01_home.png"}, {"src": "raw/tablet7/02_list.png"},
+      {"src": "raw/tablet7/03_detail.png"}, {"src": "raw/tablet7/04_stats.png"}
+    ],
+    "tablet10": [
+      {"src": "raw/tablet10/01_home.png"}, {"src": "raw/tablet10/02_list.png"},
+      {"src": "raw/tablet10/03_detail.png"}, {"src": "raw/tablet10/04_stats.png"}
+    ]
+  },
+  "thumbnail": {
+    "headline": "Meal planning, simplified",
+    "subline": "See it in action",
+    "screenshot_1": "raw/phone/01_home.png",
+    "screenshot_2": "raw/phone/02_list.png"
+  },
+  "cards": {
+    "intro": {"headline": "AppName", "subline": "Plan meals in minutes"},
+    "end": {"headline": "AppName", "subline": "Available on Android"}
+  }
+}

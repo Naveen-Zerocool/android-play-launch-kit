@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+{{font_link}}
+<style>
+{{base_css}}
+/* Video intro / end card. No calls-to-action ("download now"), no store badges,
+   no ranking/price words (Play preview-asset content guidelines). */
+.blob.a { width: 60%; height: 80%; left: -15%; top: -30%; }
+.blob.b { width: 50%; height: 70%; right: -15%; bottom: -30%; opacity: .3; }
+.center { position: absolute; inset: 0; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; text-align: center; gap: 28px; padding: 0 8%; }
+.icon { width: {{icon_size}}px; height: {{icon_size}}px; border-radius: 22%; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.headline { font-size: {{headline_size}}px; }
+.sub { font-size: {{sub_size}}px; }
+</style></head>
+<body>
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="center">
+    {{icon_html}}
+    <div class="headline">{{headline}}</div>
+    <div class="sub">{{subline}}</div>
+  </div>
+</body></html>

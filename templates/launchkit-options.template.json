@@ -1,0 +1,44 @@
+{
+  "_help": "Every value set to \"ASK\" must be asked to the user on THIS run. Use true/false or the requested value. Generate ONLY what is true.",
+  "confirmed_by_user": "ASK",
+  "assets": {
+    "feature_graphic": "ASK",
+    "phone_screenshots": "ASK",
+    "tablet7_screenshots": "ASK",
+    "tablet10_screenshots": "ASK",
+    "promo_video": "ASK",
+    "youtube_thumbnail": "ASK",
+    "youtube_metadata_md": "ASK",
+    "play_listing_md": "ASK"
+  },
+  "screenshots": {
+    "count_per_device": "ASK",
+    "_count_help": "Phone 2-8 (>=4 recommended for promotion); tablets 4-8 recommended.",
+    "phone_captions": "ASK",
+    "_phone_captions_help": "Short benefit tagline band on phone shots (<=20% of image). Tablets stay caption-free by Play guidance (text can be cut off).",
+    "orientation_phone": "ASK",
+    "orientation_tablets": "ASK",
+    "_orientation_help": "portrait | landscape"
+  },
+  "video": {
+    "background_music": "ASK",
+    "music_mood": "ASK",
+    "_music_mood_help": "uplifting | calm | energetic | corporate | playful",
+    "burned_in_captions": "ASK",
+    "srt_subtitles": "ASK",
+    "voiceover": "ASK",
+    "voiceover_engine": "ASK",
+    "_voiceover_engine_help": "piper (offline, recommended) | edge-tts (online: sends script text to Microsoft — needs explicit consent) | none. Ask using references/optional-tools.md section 1.",
+    "edge_tts_consent": "ASK",
+    "_edge_tts_consent_help": "true only if the user explicitly agreed to send the narration text to Microsoft; false/not applicable otherwise",
+    "voiceover_language_voice": "ASK",
+    "intro_card": "ASK",
+    "end_card": "ASK",
+    "target_length_seconds": "ASK",
+    "_length_help": "30-120. Real app footage must start within 10 s and be >=80% of the video.",
+    "orientation": "ASK",
+    "_video_orientation_help": "landscape (1920x1080, recommended) | portrait (1080x1920)"
+  },
+  "locales": "ASK",
+  "_locales_help": "List, e.g. [\"en-US\"]. Each extra locale needs localized text/captions."
+}

@@ -1,0 +1,5 @@
+.venv/
+.voices/
+__pycache__/
+*.pyc
+tests/.tmp/

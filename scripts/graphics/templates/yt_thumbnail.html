@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+{{font_link}}
+<style>
+{{base_css}}
+/* YouTube thumbnail, 16:9 layout at 1920x1080 CSS px (rendered at 2x = 3840x2160).
+   Big, high-contrast, <= 5 words; bottom-right corner left clear (YouTube draws the duration there). */
+.blob.a { width: 900px; height: 900px; left: -300px; top: -350px; }
+.blob.b { width: 700px; height: 700px; right: 200px; bottom: -420px; opacity: .3; }
+.copy { position: absolute; left: 110px; top: 0; bottom: 0; width: 900px;
+        display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.icon { width: 150px; height: 150px; border-radius: 34px; box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+.copy .headline { font-size: {{headline_size}}px; text-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.copy .sub { font-size: 52px; font-weight: 700; }
+.shot.main { position: absolute; right: 230px; top: 90px; width: 470px; height: 940px; transform: rotate(4deg); }
+.shot.back { position: absolute; right: 620px; top: 170px; width: 400px; height: 800px; transform: rotate(-7deg); opacity: .95; }
+</style></head>
+<body>
+  <div class="blob a"></div><div class="blob b"></div>
+  <img class="shot back" src="{{shot2}}">
+  <img class="shot main" src="{{shot1}}">
+  <div class="copy">
+    {{icon_html}}
+    <div class="headline">{{headline}}</div>
+    <div class="sub">{{subline}}</div>
+  </div>
+</body></html>

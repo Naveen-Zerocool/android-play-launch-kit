@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+{{font_link}}
+<style>
+{{base_css}}
+/* 1024x500. Text stays inside a 64px safe margin; a play button may be
+   overlaid in the centre when a promo video is attached, so the centre band
+   (approx 420-604px x) is kept free of critical text. */
+.blob.a { width: 420px; height: 420px; left: -120px; top: -160px; }
+.blob.b { width: 360px; height: 360px; right: -80px; bottom: -200px; opacity: .35; }
+.copy { position: absolute; left: 64px; top: 0; bottom: 0; width: 360px;
+        display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.copy .headline { font-size: {{headline_size}}px; }
+.copy .sub { font-size: 22px; }
+/* Both screenshots stay fully inside the canvas with >= 40px margins (no cutoff zones). */
+.stage { position: absolute; right: 64px; top: 0; width: 400px; height: 500px; }
+.stage .shot { position: absolute; width: 216px; height: 384px; }
+.stage .s1 { right: 150px; top: 46px; transform: rotate(-5deg); }
+.stage .s2 { right: 8px; top: 70px; transform: rotate(4deg); }
+</style></head>
+<body>
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="copy">
+    <div class="headline">{{headline}}</div>
+    <div class="sub">{{subline}}</div>
+  </div>
+  <div class="stage">
+    <img class="shot s1" src="{{shot1}}">
+    <img class="shot s2" src="{{shot2}}">
+  </div>
+</body></html>

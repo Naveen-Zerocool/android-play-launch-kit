@@ -1,0 +1,18 @@
+/* Shared styles. Variables are injected by render.py */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: {{W}}px; height: {{H}}px; overflow: hidden; }
+body {
+  font-family: '{{font}}', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: {{text}};
+  background: linear-gradient({{angle}}deg, {{primary}} 0%, {{secondary}} 100%);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .45; background: {{accent}}; }
+.shot {
+  display: block; object-fit: cover; object-position: top center;
+  border-radius: {{radius}}px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.25);
+}
+.headline { font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; }
+.sub { font-weight: 500; opacity: .92; line-height: 1.3; }

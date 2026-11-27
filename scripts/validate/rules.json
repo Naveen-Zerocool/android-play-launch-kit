@@ -1,0 +1,46 @@
+{
+  "_last_verified": "2026-11-27",
+  "_sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151",
+    "https://support.google.com/googleplay/android-developer/answer/9898842",
+    "https://support.google.com/googleplay/android-developer/answer/9859673",
+    "https://support.google.com/youtube/answer/72431"
+  ],
+  "_note": "Update this file AND references/play-asset-specs.md whenever the live policy refresh finds a change.",
+  "images": {
+    "icon": {"formats": ["PNG"], "exact": [512, 512], "max_bytes": 1048576, "require_alpha_ok": true},
+    "feature_graphic": {"formats": ["PNG", "JPEG"], "exact": [1024, 500], "no_alpha": true, "max_bytes": 15728640},
+    "phone": {"formats": ["PNG", "JPEG"], "no_alpha": true, "min_side": 320, "max_side": 3840, "max_aspect": 2.3,
+              "target_aspect": 1.7778, "rec_min_side": 1080, "max_bytes": 8388608,
+              "min_count": 2, "max_count": 8, "rec_count": 4},
+    "large_screen": {"formats": ["PNG", "JPEG"], "no_alpha": true, "min_side": 1080, "max_side": 7680, "max_aspect": 2.3,
+                     "target_aspect": 1.7778, "max_bytes": 8388608, "min_count": 4, "max_count": 8, "rec_count": 4},
+    "yt_thumbnail": {"formats": ["PNG", "JPEG"], "min_side": 360, "target_aspect": 1.7778,
+                     "max_bytes": 52428800, "warn_bytes": 2097152}
+  },
+  "play_text": {"title_max": 30, "short_max": 80, "full_max": 4000, "tags_max": 5},
+  "youtube": {"title_max": 100, "description_max": 5000, "tags_total_max": 500},
+  "video": {"min_seconds": 30, "max_seconds": 120},
+  "_terms_help": "hard = FAIL anywhere in Play text; context = FAIL in title/short description, WARN in full description (e.g. 'create a new list' is fine, 'New!' is not). YouTube text only gets WARNs.",
+  "banned_terms_hard": ["#1", "no.1", "number one", "top-rated", "top rated", "million downloads", "app of the year",
+                        "best app", "best game", "editor's choice", "editors choice", "award-winning", "most popular",
+                        "cheapest", "% off", "discount", "limited time", "coupon", "best ever", "ranked #"],
+  "banned_terms_context": ["best", "top", "new", "newest", "free", "sale", "hot", "deal", "bonus", "promo",
+                           "trending", "ranked", "leading"],
+  "cta_phrases": ["download now", "install now", "play now", "try now", "get it now", "get it on", "download today",
+                  "install today", "click here", "tap here to download", "update now", "rate us", "5 stars", "5-star"],
+  "caps_allowlist": ["PDF", "GPS", "HTML", "JSON", "UPI", "ASCII", "HDR", "RGB", "OCR", "SMS", "WIFI", "USB", "HIIT",
+                     "BMI", "EMI", "GST", "IELTS", "TOEFL", "NASA", "VPN", "API", "CSV"],
+  "categories": {
+    "apps": ["Art & Design", "Art and Design", "Auto & Vehicles", "Auto and Vehicles", "Beauty", "Books & Reference",
+             "Books and Reference", "Business", "Comics", "Communication", "Communications", "Dating", "Education",
+             "Entertainment", "Events", "Finance", "Food & Drink", "Food and Drink", "Health & Fitness",
+             "Health and Fitness", "House & Home", "House and Home", "Libraries & Demo", "Libraries and Demo",
+             "Lifestyle", "Maps & Navigation", "Maps and Navigation", "Medical", "Music & Audio", "Music and Audio",
+             "News & Magazines", "News and Magazines", "Parenting", "Personalization", "Photography", "Productivity",
+             "Shopping", "Social", "Sports", "Tools", "Travel & Local", "Travel and Local",
+             "Video Players & Editors", "Video Players and Editors", "Weather"],
+    "games": ["Action", "Adventure", "Arcade", "Board", "Card", "Casino", "Casual", "Educational", "Music", "Puzzle",
+              "Racing", "Role Playing", "Simulation", "Sports", "Strategy", "Trivia", "Word"]
+  }
+}

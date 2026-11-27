@@ -1,0 +1,20 @@
+{
+  "_comment": "Example capture flow. Build the real one by exploring with `launchkit.py ui`. Seed realistic, non-personal demo data (no real names/emails/phone numbers, no profanity, no third-party brands).",
+  "package": "com.example.app",
+  "steps": [
+    {"action": "launch", "clear_data": true, "seconds": 3},
+    {"action": "dismiss_permission", "allow": true},
+    {"action": "record_start", "name": "onboarding", "max_seconds": 25},
+    {"action": "wait_for", "text": "Get started", "timeout": 15},
+    {"action": "tap", "text": "Get started"},
+    {"action": "tap", "text": "Add"},
+    {"action": "type", "into": "Title", "text": "Weekly groceries"},
+    {"action": "key", "key": "ENTER"},
+    {"action": "record_stop"},
+    {"action": "screenshot", "name": "01_home"},
+    {"action": "swipe", "direction": "up"},
+    {"action": "screenshot", "name": "02_list"},
+    {"action": "tap", "desc": "Statistics"},
+    {"action": "screenshot", "name": "03_stats"}
+  ]
+}

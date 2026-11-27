@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+{{font_link}}
+<style>
+{{base_css}}
+/* Phone store screenshot (no device frame — Play content guidelines say no
+   device imagery). Caption band height is capped at 20% of the image. */
+.blob.a { width: 700px; height: 700px; left: -250px; top: -260px; }
+.blob.b { width: 600px; height: 600px; right: -260px; bottom: -200px; opacity: .3; }
+.band { position: absolute; left: 0; right: 0; top: 0; height: {{band_h}}px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 0 {{pad}}px; gap: 10px; }
+.band .headline { font-size: {{caption_size}}px; }
+.band .sub { font-size: {{sub_size}}px; }
+.shot.main { position: absolute; left: 50%; transform: translateX(-50%);
+             top: {{shot_top}}px; width: {{shot_w}}px; height: {{shot_h}}px; }
+</style></head>
+<body>
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="band">
+    <div class="headline">{{caption}}</div>
+    {{sub_html}}
+  </div>
+  <img class="shot main" src="{{shot}}">
+</body></html>
