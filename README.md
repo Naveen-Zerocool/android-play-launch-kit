@@ -27,19 +27,19 @@ The scripts do the precise, repeatable work: pixels, audio, encoding and checks.
 
 ```mermaid
 flowchart TD
-    A[1. Environment check<br/>doctor / install] --> B[2. Live policy refresh<br/>fetch official Play + YouTube pages]
-    B --> C[3. Analyze project<br/>manifest, gradle, strings, colors, screens]
-    C --> G1{{Gate 1<br/>Agent explains its understanding<br/>You approve or correct}}
-    G1 --> G2{{Gate 2<br/>You choose assets + features<br/>music, captions, voiceover...}}
-    G2 --> D[4. Emulators<br/>phone, 7&quot;, 10&quot; at exact store sizes, clean status bar]
-    D --> E[5. Fresh release build<br/>clean install on each device]
-    E --> F[6. Explore + capture<br/>agent navigates the real app, takes shots + clips]
-    F --> H[7. Render graphics<br/>feature graphic, screenshots, thumbnail]
-    F --> I[8. Build video<br/>storyboard, music, voiceover, captions]
-    H --> J[9. Write copy<br/>listing md + YouTube md]
+    A["1. Environment check<br/>doctor / install"] --> B["2. Live policy refresh<br/>fetch official Play + YouTube pages"]
+    B --> C["3. Analyze project<br/>manifest, gradle, strings, colors, screens"]
+    C --> G1{{"Gate 1<br/>Agent explains its understanding<br/>You approve or correct"}}
+    G1 --> G2{{"Gate 2<br/>You choose assets + features<br/>music, captions, voiceover..."}}
+    G2 --> D["4. Emulators<br/>phone, 7-inch, 10-inch at exact store sizes, clean status bar"]
+    D --> E["5. Fresh release build<br/>clean install on each device"]
+    E --> F["6. Explore + capture<br/>agent navigates the real app, takes shots + clips"]
+    F --> H["7. Render graphics<br/>feature graphic, screenshots, thumbnail"]
+    F --> I["8. Build video<br/>storyboard, music, voiceover, captions"]
+    H --> J["9. Write copy<br/>listing md + YouTube md"]
     I --> J
-    J --> K[10. Validate<br/>fix every FAIL]
-    K --> L[11. Report + your manual checklist]
+    J --> K["10. Validate<br/>fix every FAIL"]
+    K --> L["11. Report + your manual checklist"]
 ```
 
 ### Step by step
