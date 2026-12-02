@@ -15,6 +15,7 @@ It works with **Claude Code** and any other coding agent (Codex, Cursor, Gemini 
 | `youtube-metadata.md` | Title, description with chapters, tags, and the upload settings Play requires (unlisted or public, ads off, embeddable) |
 | `play-store-listing-details.md` | Search-optimized (ASO) app name and short description variants, full description, category with rationale, tags, keyword map, alt text, and a declaration checklist |
 | `validation-report.json` | Automatic checks of every image, video and text field against Play and YouTube rules |
+| `claims.json`, `copy-trace.json`, `policy-review.md` | The claims ledger (what the app really does, with code and capture evidence), the trace from every sentence and caption to a claim, and the review you approve before submitting |
 
 You only get what you ask for: before generating anything, the agent asks which of these you want.
 
@@ -23,7 +24,7 @@ You only get what you ask for: before generating anything, the agent asks which 
 ## How the skill works
 
 ### The big picture
-The scripts do the precise, repeatable work: pixels, audio, encoding and checks. The agent does the judgment: understanding your app, driving the emulator, writing copy, and reviewing every output visually. Two approval steps keep you in control.
+The scripts do the precise, repeatable work: pixels, audio, encoding and checks. The agent does the judgment: understanding your app, driving the emulator, writing copy, and reviewing every output visually. Three approval steps keep you in control.
 
 ```mermaid
 flowchart TD
@@ -38,8 +39,10 @@ flowchart TD
     F --> I["8. Build video<br/>storyboard, music, voiceover, captions"]
     H --> J["9. Write copy<br/>listing md + YouTube md"]
     I --> J
-    J --> K["10. Validate<br/>fix every FAIL"]
-    K --> L["11. Report + your manual checklist"]
+    J --> T["10. Trace copy to claims<br/>claims extract / check"]
+    T --> G3{{"Gate 3<br/>Self-review as a Play reviewer<br/>You approve policy-review.md"}}
+    G3 --> K["11. Validate<br/>fix every FAIL"]
+    K --> L["12. Report + your manual checklist"]
 ```
 
 ### Step by step
@@ -51,8 +54,8 @@ flowchart TD
    - brand colors, the icon source and translated strings;
    - SDK hints for Data safety and policy (billing, ads, analytics, AI).
 
-   The agent then reads the actual code to understand what the app does.
-4. **Gate 1: understanding.** The agent writes `understanding-summary.md`: what the app is, who it's for, its features, the proposed category and keywords, the screens to capture, a video plan, and its open questions. **Nothing is generated until you approve it.**
+   The agent then reads the actual code to understand what the app does, and builds `claims.json`: one entry per thing the app really does, with the file that implements it and flags for paid, account-only, internet-only, region-limited and beta features.
+4. **Gate 1: understanding.** The agent writes `understanding-summary.md`: what the app is, who it's for, its features, the proposed category and keywords, the screens to capture, a video plan, its open questions, and the claims table. You decide whether to keep or drop any claim it couldn't prove. **Nothing is generated until you approve it.**
 5. **Gate 2: what to generate.** You choose:
    - **assets:** which images, the video, the thumbnail and the copy files;
    - **screenshots:** how many, captions on or off, orientation;
@@ -62,11 +65,12 @@ flowchart TD
    The answers are saved in `launchkit-options.json`, and every script refuses to run, or skips the item, if it wasn't chosen.
 6. **Devices.** Phone, 7" and 10" emulators are created (or your existing ones reused) and resized to **exact** store geometry: 1080×1920, 1920×1080 or 2560×1440. Demo mode gives a clean status bar showing 9:41 with full battery and signal and no notifications.
 7. **Fresh production build.** `gradlew clean assembleRelease`, then the old app is uninstalled and the new build installed. That way the captures show a true first run of the real release build. If release signing isn't set up, the agent asks you for a signed APK or AAB, or for permission to sign it for capture only.
-8. **Explore and capture.** The agent "sees" the screen through `ui`, which saves a screenshot and a list of on-screen elements with tap coordinates. It writes a small JSON flow (tap, type, swipe, screenshot, record) and runs it with `flow`. It enters realistic demo data and retakes any shot that shows spinners, keyboards or placeholder content.
+8. **Explore and capture.** The agent "sees" the screen through `ui`, which saves a screenshot and a list of on-screen elements with tap coordinates. It writes a small JSON flow (tap, type, swipe, screenshot, record) and runs it with `flow`. It enters realistic demo data and retakes any shot that shows spinners, keyboards or placeholder content. Every capture is logged with its hash and the app's versionCode in `raw/capture-manifest.json`, and becomes evidence for the claims it shows.
 9. **Graphics.** `render` fills HTML/CSS templates with your brand colors, captions and real screenshots, renders them in headless Chromium at exact pixel sizes, and removes transparency so they pass Play's checks. The agent looks at every image and iterates.
 10. **Video.** The agent writes a storyboard: real UI within the first 10 s, at least 80% real footage, one short caption per scene, no calls to action. `music` synthesizes an original track in code. `tts` optionally adds narration. `video` assembles everything with ffmpeg: crossfades, captions, music lowered under the voice, loudness matched to YouTube, H.264 output.
 11. **Copy.** Following `references/aso-seo-guide.md`, the agent writes the listing and YouTube metadata files, with character counts and keyword placement. It leaves placeholders for URLs it doesn't know, such as your Play link or privacy policy.
-12. **Validate and report.** `validate` checks dimensions, transparency, file sizes, counts, aspect ratios, video length and codec, character limits, prohibited words, calls to action, emoji and keyword stuffing. The agent fixes every failure, resets the emulators, and gives you a file index plus a checklist of what only you can do: YouTube settings, the Data safety form, content rating and similar declarations.
+12. **Trace and review.** `claims extract` lists every sentence, caption, card and voiceover line; the agent maps each to a claim, and `claims check` fails on anything unmapped, contradicted by the code or missing a disclosure. `claims review` writes `policy-review.md`, which the agent checks as a Play reviewer (in a fresh-context subagent in Claude Code). **Gate 3:** you read it and approve, and `claims approve` records your approval for exactly that text.
+13. **Validate and report.** `validate` checks dimensions, transparency, file sizes, counts, aspect ratios, video length and codec, character limits, prohibited words, calls to action, emoji and keyword stuffing, plus the claims, deception and capture-provenance checks and Gate 3. The agent fixes every failure, resets the emulators, and gives you a file index plus a checklist of what only you can do: YouTube settings, the Data safety form, content rating and similar declarations.
 
 ### How it stays policy-compliant
 | Risk | What the skill does |
@@ -77,6 +81,24 @@ flowchart TD
 | Cut-off content | Safe margins on the feature graphic; caption band at 20% of the image or less; no captions on tablet shots |
 | Video ads or Content ID claims | Music is synthesized locally, so there are no copyright claims that could put ads on the video. The checklist enforces ads off, embeddable, and public or unlisted |
 | Wrong formats | Every image is flattened to JPEG or 24-bit PNG at exact sizes, then checked by the validator |
+
+### How it prevents Deceptive Behavior rejections
+Play rejects apps whose listing "misrepresents or does not accurately and clearly describe" what the app does. The skill treats that as two problems, overclaiming and vagueness, and blocks both before you submit:
+
+| Problem | Guardrail |
+|---|---|
+| Claims the build can't back up | `claims.json` ledger. A claim is verified only with a code reference **and** a logged device capture. Anything unproven is shown to you to keep (with a reason) or drop |
+| Copy drifting from the ledger | `copy-trace.json` maps every sentence, caption, card and voiceover line to a claim. Untraced, unmapped or edited-after-tracing text fails |
+| Paid, account-only, online-only or region-limited features shown as universal | Copy that uses such a claim must say "Pro", "account required", "needs internet" or similar in the same sentence |
+| Advertising beta or "coming soon" features | Fails |
+| Contradicting the code | "No ads" with an ads SDK, "free" or "no subscription" with billing, "we don't collect data" with analytics: fail unless you record a written justification |
+| Missing disclosures | Ads, in-app purchases and account needs detected in the code must be stated in the full description |
+| Impossible claims, testimonials, review incentives, comparisons, "official", other brands | Fail (brands and "official" only pass if you record that you hold the rights) |
+| Vague or unclear description | The first two sentences must say plainly what the app does (25+ words, about the core claim). Buzzword-heavy copy fails. Absolute, medical, financial and unbacked "AI" wording is flagged for you to decide |
+| Edited or mocked-up screenshots | Every screenshot and clip must match a hash in `raw/capture-manifest.json`, taken from the device |
+| Copy changed after you reviewed it | Your Gate 3 approval is tied to a fingerprint of the exact text. Any edit needs a new review |
+
+Details and rewrite examples: [references/deceptive-behavior-policy.md](references/deceptive-behavior-policy.md). Google makes the final call, so the skill never promises approval, but the patterns behind this rejection are caught before you submit.
 
 ### Architecture
 ```
@@ -170,6 +192,7 @@ Run `python scripts/launchkit.py <command> --help` for any command's options.
 | `music --out F --seconds N --mood M` | Royalty-free music |
 | `tts --project P --engine piper/edge-tts --voice V` | Voiceover |
 | `video --project P` | Promo video and `.srt` |
+| `claims init/extract/check/review/approve --project P` | Claims ledger, copy trace, `policy-review.md`, and Gate 3 approval (only after you say "approved") |
 | `validate --project P` | Checks everything, then writes `validation-report.json` |
 
 ## Output layout (inside your project)
@@ -180,7 +203,8 @@ play-store-assets/
   screenshots/phone/01.png …  screenshots/tablet7/…  screenshots/tablet10/…
   video/promo.mp4  video/promo.en.srt  video/storyboard.json  video/music.wav
   play-store-listing-details.md  youtube-metadata.md  validation-report.json
-  raw/  flows/          # raw captures, clips, UI dumps, capture flows
+  claims.json  copy-trace.json  policy-review.md
+  raw/  flows/          # raw captures, clips, UI dumps, capture-manifest.json, capture flows
 ```
 
 ## Troubleshooting

@@ -24,6 +24,9 @@ Flow file format (see templates/flow.example.json):
 }
 Screenshots -> play-store-assets/raw/<device-tag>/<name>.png
 Clips       -> play-store-assets/raw/clips/<device-tag>_<name>.mp4
+Every capture is recorded (sha256, device, installed versionCode) in
+raw/capture-manifest.json. The validator only accepts store images and video
+built from these unedited captures.
 On any failure the runner saves a debug screenshot + UI list and exits non-zero,
 so the agent can inspect, fix the flow, and re-run.
 """
@@ -37,7 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from devlib import Device  # noqa: E402
+from devlib import Device, record_capture  # noqa: E402
 from lkcommon import asset_dir, die, log, read_json  # noqa: E402
 
 ALLOW = ["Allow", "While using the app", "Only this time", "ALLOW", "Allow all"]
@@ -66,6 +69,11 @@ def main():
     pkg = flow.get("package") or (read_json(out.parent / "app_profile.json") or {}).get("application_id")
     d = Device(a.serial)
     w, h = d.size()
+    vcode = d.version_code(pkg)
+    log(f"capturing {pkg} versionCode={vcode}")
+
+    def keep(p: Path):
+        record_capture(out.parent, p, a.device_tag, a.serial, pkg, vcode)
 
     for i, st in enumerate(flow["steps"], 1):
         act = st["action"]
@@ -116,12 +124,14 @@ def main():
             elif act == "screenshot":
                 time.sleep(st.get("settle", 0.8))
                 p = d.screenshot(out / a.device_tag / f"{st['name']}.png")
+                keep(p)
                 log(f"  saved {p}")
             elif act == "record_start":
                 d._clip_name = st["name"]
                 d.record_start(seconds=st.get("max_seconds", 60))
             elif act == "record_stop":
                 p = d.record_stop(out / "clips" / f"{a.device_tag}_{d._clip_name}.mp4")
+                keep(p)
                 log(f"  saved {p}")
             elif act == "deeplink":
                 d.sh(f"am start -W -a android.intent.action.VIEW -d '{st['uri']}' {pkg or ''}")

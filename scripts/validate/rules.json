@@ -1,12 +1,46 @@
 {
-  "_last_verified": "2026-11-27",
+  "_last_verified": "2026-12-02",
   "_sources": [
     "https://support.google.com/googleplay/android-developer/answer/9866151",
     "https://support.google.com/googleplay/android-developer/answer/9898842",
     "https://support.google.com/googleplay/android-developer/answer/9859673",
+    "https://support.google.com/googleplay/android-developer/answer/9888077",
+    "https://support.google.com/googleplay/android-developer/answer/9888689",
+    "https://support.google.com/googleplay/android-developer/answer/9888374",
+    "https://support.google.com/googleplay/android-developer/answer/9898684",
     "https://support.google.com/youtube/answer/72431"
   ],
-  "_note": "Update this file AND references/play-asset-specs.md whenever the live policy refresh finds a change.",
+  "_note": "Update this file AND references/play-asset-specs.md + references/deceptive-behavior-policy.md whenever the live policy refresh finds a change.",
+  "deceptive": {
+    "_help": "Used by scripts/validate/deception.py. Patterns are case-insensitive regexes. Extend 'brands' with names relevant to the app's market.",
+    "sdk_markers": {
+      "billing": ["billingclient", "play billing", "revenuecat", "purchases-android", "qonversion", "adapty", "glassfy"],
+      "ads": ["play-services-ads", "admob", "applovin", "unity3d.ads", "ironsource", "audience-network", "vungle", "chartboost", "inmobi", "mbridge", "pangle", "yandex.mobile.ads"],
+      "analytics": ["firebase-analytics", "crashlytics", "analytics", "sentry", "amplitude", "mixpanel", "appsflyer", "com.adjust", "segment", "bugsnag", "posthog", "meta sdk", "facebook-android-sdk"],
+      "ai": ["generativeai", "vertexai", "firebase-ai", "openai", "anthropic", "mlkit", "ml kit", "tensorflow", "tflite", "litert", "onnx", "mediapipe", "gemini", "aicore", "llama", "generative ai"],
+      "login": ["firebase-auth", "play-services-auth", "androidx.credentials", "googleid", "auth0", "supabase", "appauth", "msal", "cognito"]
+    },
+    "contradictions": {
+      "no_ads": ["\\bad[- ]?free\\b", "\\bno ads\\b", "\\bwithout (any )?ads\\b", "\\bzero ads\\b", "\\bno advertis\\w*"],
+      "no_payments": ["\\b(completely|totally|100%|forever|always|entirely) free\\b", "\\bfree (forever|of charge|to use)\\b", "\\bno (subscriptions?|in-app purchases?|payments?|hidden (costs|fees)|paywalls?)\\b", "\\bnever pay\\b"],
+      "no_data": ["\\bwe (do not|don't|never) (collect|track|share|store)\\b", "\\bno (data )?(collection|tracking)\\b", "\\b100% private\\b", "\\bzero data\\b", "\\bno analytics\\b", "\\bcompletely private\\b", "\\bnothing leaves your (phone|device)\\b"]
+    },
+    "ai_terms": ["\\bai\\b", "\\ba\\.i\\.", "\\bartificial intelligence\\b", "\\bmachine learning\\b", "\\bneural\\b", "\\bgpt\\b", "\\bchatbot\\b", "\\bllm\\b"],
+    "affiliation_terms": ["\\bofficial\\b", "\\bgovernment\\b", "\\bgovt\\b", "\\bministry\\b", "\\bfederal\\b", "\\bauthori[sz]ed by\\b", "\\bendorsed by\\b", "\\bcertified by\\b", "\\bin partnership with\\b", "\\bpartnered with\\b", "\\bapproved by\\b", "\\brecommended by\\b"],
+    "brands": ["whatsapp", "instagram", "facebook", "tiktok", "youtube", "netflix", "spotify", "uber", "amazon", "alexa", "iphone", "ios", "app store", "apple watch", "samsung", "microsoft excel", "microsoft outlook", "chatgpt", "openai", "google gemini", "gmail", "google drive", "google maps", "google fit", "telegram", "snapchat", "paypal", "venmo", "canva", "duolingo", "discord", "reddit", "twitter", "linkedin", "pinterest", "dropbox", "myfitnesspal", "strava", "fitbit", "garmin"],
+    "comparisons": ["\\bbetter than\\b", "\\bunlike other\\b", "\\bthan (any )?other apps?\\b", "\\b(vs\\.?|versus) ", "\\balternative to\\b", "\\bcompared (to|with) (other|any)\\b"],
+    "impossible": ["\\bbreathalyz\\w*", "\\bx-?ray (vision|scanner|camera)\\b", "\\b(insect|mosquito|pest|bug) repell\\w*", "\\blie detector\\b", "\\b(battery|ram|memory|signal|wi-?fi|network|cpu) boost\\w*", "\\bboosts? (your )?(battery|ram|signal|cpu)\\b", "\\bcharges? (your phone )?faster\\b", "\\bfaster charging\\b", "\\bincrease (your )?(battery|storage|ram)\\b", "\\bmeasure (your )?(body temperature|blood pressure|blood sugar|glucose)\\b", "\\b(cpu|phone) cooler\\b", "\\bclean(s|er)? (your )?ram\\b"],
+    "testimonials_and_incentives": ["[\"“][^\"”]{8,}[\"”]\\s*[-–—]\\s*\\w+", "\\b(users|people|everyone) (love|say)\\b", "\\brated \\d(\\.\\d)? stars?\\b", "★★★", "\\b\\d(\\.\\d)?\\s*stars?\\b", "\\b\\d+[kKmM]?\\+? (downloads|users|installs)\\b", "\\brate us\\b", "\\bleave (us )?a (5[- ]star )?review\\b", "\\breview (us )?(for|to get|and get)\\b", "\\btrusted by\\b", "\\bmillions? of users\\b"],
+    "absolute_medical_financial": ["\\bguarantee\\w*", "100%", "\\bnever (lose|miss|forget)\\b", "\\bcures?\\b", "\\btreat(s|ment)?\\b", "\\bdiagnos\\w*", "\\bclinically\\b", "\\bdoctor[- ]approved\\b", "\\bmedically\\b", "\\bheal(s|ing)?\\b", "\\bearn (real )?money\\b", "\\bget rich\\b", "\\brisk[- ]free\\b", "\\bpassive income\\b", "\\binvestment returns?\\b", "\\bmilitary[- ]grade\\b", "\\bunhackable\\b", "\\bbank[- ]level\\b", "\\binstant(ly)?\\b", "\\bantivirus\\b", "\\bvirus\\b", "\\bperfect\\b", "\\b(always|most) accurate\\b"],
+    "vague_buzzwords": ["revolutionary", "ultimate", "next-gen", "next generation", "seamless", "seamlessly", "powerful", "amazing", "incredible", "world-class", "cutting-edge", "state-of-the-art", "game-changing", "game changer", "magical", "supercharge", "effortless", "best-in-class", "innovative"],
+    "disclosures": {
+      "billing": "\\b(in-app purchases?|subscriptions?|subscribe|premium|pro\\b|paid|purchase|upgrade)",
+      "ads": "\\b(ads|advert\\w*|ad-supported)\\b",
+      "account": "\\b(account|sign[ -]?in|log[ -]?in|sign[ -]?up)\\b"
+    },
+    "clarity": {"lead_min_words": 25, "max_buzzwords": 3},
+    "stopwords": ["your", "with", "from", "that", "this", "into", "each", "every", "their", "them", "they", "have", "will", "what", "when", "where", "which", "while", "more", "most", "make", "makes", "help", "helps", "easy", "easily", "simple", "quick", "quickly", "keep", "keeps", "also", "just", "about", "over", "than", "then", "app"]
+  },
   "images": {
     "icon": {"formats": ["PNG"], "exact": [512, 512], "max_bytes": 1048576, "require_alpha_ok": true},
     "feature_graphic": {"formats": ["PNG", "JPEG"], "exact": [1024, 500], "no_alpha": true, "max_bytes": 15728640},

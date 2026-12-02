@@ -23,6 +23,8 @@ Throughout, `SKILL` means this skill's folder, `PROJECT` means the Android proje
 5. **Install safely.** You may run `LK install`, which only creates a private venv from PyPI and installs Playwright Chromium. Optional voiceover engines go into that same venv, but only after the user says yes, using the wording in [references/optional-tools.md](references/optional-tools.md). For system software (Android SDK or Studio, system images, JDK, acceleration, a system ffmpeg), **fetch the official install page live**, give the user current steps with the URL and the date you checked, and wait. Never run admin or system installers yourself.
 6. **Ask when unsure.** If confidence is low on anything (audience, a feature's status, signing, locales), ask. Don't guess.
 7. **Never upload, publish or send anything.** The user uploads to YouTube and Play Console.
+8. **Accuracy over persuasion (Deceptive Behavior policy).** Every claim in every title, description, caption, card, voiceover line and tag must be something a brand-new user can see in the submitted build. Paid, account-only, internet-only and region- or device-limited features must say so where they're mentioned. Never advertise beta or "coming soon" features. Never say "no ads", "free" or "we don't collect data" when the code says otherwise. Every copy unit traces to a claim in `claims.json`; anything unproven is shown to the user, who decides to keep or drop it. Read [references/deceptive-behavior-policy.md](references/deceptive-behavior-policy.md) before writing any copy.
+9. **Three approval gates.** Gate 3 is the user's approval of `policy-review.md` for exactly the current copy. `validate` fails without it.
 
 How to ask the user: in Claude Code use the AskUserQuestion tool when it's available, otherwise ask in chat. Other agents use their own question mechanism or plain chat. Wait for the answer.
 
@@ -57,8 +59,19 @@ Then actually read the code:
 
 Work out what the app does, who it's for, its features in priority order, monetization, data flows (for Data safety), brand colors, the icon source, and which screens show off its value.
 
+Build the **claims ledger** while you read:
+```
+LK claims init --project PROJECT     # -> play-store-assets/claims.json (template with help text)
+```
+Replace the examples with real claims. Use one `core` claim for the primary purpose, plus `feature`, `benefit` and `disclosure` claims (ads, in-app purchases, account, data collection). For each claim:
+- `evidence.code`: the file:line that implements it. Add `evidence.captures` in step 8.
+- `availability`: mark `paywalled`, `requires_account`, `online_only`, `regions_or_devices` and `beta_or_upcoming` honestly, from the code, not from the README.
+- `status`: `verified` only when both code and a logged capture prove it. Anything else stays `unverified` and needs the user's `keep` (with a `decision_note`) or `drop` at Gate 1.
+
+`app_profile.json` flags billing, ads, analytics, AI and login SDKs. If one is present, add the matching `disclosure` claim. If the app really doesn't use it (for example, a dead dependency), record an `overrides` entry with a written justification.
+
 ### 4. Gate 1: confirm understanding
-Fill [templates/understanding-summary.md.tmpl](templates/understanding-summary.md.tmpl) and save it as `play-store-assets/understanding-summary.md`. **Show the user the summary** and list your open questions. Ask: proceed, or what should change? Iterate until they approve.
+Fill [templates/understanding-summary.md.tmpl](templates/understanding-summary.md.tmpl) and save it as `play-store-assets/understanding-summary.md`. Include the **claims table**: ID, claim, status, and limits. Flag every unverified, paywalled, account-only, online-only, region-limited or beta claim. **Show the user the summary** and list your open questions. For each unverified claim, ask whether to keep it (and why it's true) or drop it, then record `user_decision` and `decision_note`. Ask: proceed, or what should change? Iterate until they approve.
 
 ### 5. Gate 2: choose what to generate
 ```
@@ -111,6 +124,7 @@ For each selected device:
 4. Seed realistic **demo data** through the UI: no real personal data, no lorem ipsum, no third-party brands, nothing offensive. Never capture empty states as hero shots.
 5. Capture screenshots to `raw/<device>/`. Record video clips, 6–15 s per feature, to `raw/clips/`, using `--keep-animations` for recordings.
 6. Review every capture visually. Retake any that show spinners, keyboards, dialogs, debug banners, cut-off text or placeholder data.
+7. **Capture evidence for every claim.** `flow` and `ui` log each file in `raw/capture-manifest.json` with its sha256 and the installed versionCode. Add the capture paths to each claim's `evidence.captures`, then set `status: verified`. Never edit raw captures; the validator rejects any screenshot or clip whose hash no longer matches, or that wasn't logged from the device. Capture paid features in the state a buyer sees them, and say so in the copy.
 
 Also produce `raw/icon-512.png`, a 512×512 32-bit PNG of at most 1 MB that is a higher-resolution version of the launcher icon:
 - If `ic_launcher-playstore.png` exists, copy it.
@@ -119,7 +133,7 @@ Also produce `raw/icon-512.png`, a 512×512 32-bit PNG of at most 1 MB that is a
 ### 9. Graphics
 Copy [templates/design.example.json](templates/design.example.json) to `play-store-assets/design.json` and fill it in:
 - brand colors (vibrant, not pure white, black or dark gray);
-- headline and captions: 6 words or fewer, benefit-led, no prohibited words;
+- headline and captions: 6 words or fewer, concrete, no prohibited words. Each caption must describe what is visible in **its own** screenshot and come from a verified or kept claim whose evidence includes that capture;
 - which raw screenshot goes in which slot, with the strongest value first and the first 3 showing core UI.
 
 ```
@@ -172,11 +186,41 @@ Follow [references/aso-seo-guide.md](references/aso-seo-guide.md).
 
 Keep the `<!-- LK:... -->` markers, because the validator reads them. Localize each selected locale. Translations go in `listing-<locale>.md`, and per-locale captions go in `design.json` and the storyboard.
 
-### 12. Validate and report
+Write copy **only from claims that are verified or kept by the user**:
+- The first 2 sentences of the full description say plainly what the app does and who it's for, in at least 25 words, using the core claim's terms.
+- Every verified core and feature claim appears in the full description.
+- Disclosures (ads, in-app purchases or subscriptions, account, internet) are stated plainly in the full description.
+- Limited features say their limit in the same sentence, for example "Pro: export to PDF".
+
+### 12. Trace the copy
+```
+LK claims extract --project PROJECT   # -> copy-trace.json: every sentence, caption, card, VO line
+```
+Map each unit in `copy-trace.json` to its claim IDs, or set `non_claim: true` for neutral text (headings, support email, chapter labels). Then:
+```
+LK claims check --project PROJECT
+```
+Fix every FAIL: rewrite the copy, don't loosen the ledger. Whenever you edit copy, re-run `extract`, since changed units lose their mapping.
+
+### 13. Self-review and Gate 3
+```
+LK claims review --project PROJECT    # -> policy-review.md
+```
+Do the **reviewer pass** in section 5 of `policy-review.md` as a Google Play reviewer who installs the build fresh. Ask, for each sentence and image: would a brand-new user see exactly this on first launch? Is anything paid, limited or unshipped and not labelled? Is any wording vaguer or bigger than the feature?
+- In Claude Code, run it as a **fresh-context subagent** (Agent tool). Give it the paths to `policy-review.md`, `claims.json`, the listing and YouTube md files, `design.json`, the storyboard and the rendered images, plus [references/deceptive-behavior-policy.md](references/deceptive-behavior-policy.md). Ask for a list of problems, not edits. Fix what it finds.
+- Other agents do the pass inline, re-reading the outputs as if seeing them for the first time.
+
+Tick the checklist, write the reviewer notes, and re-run `claims review`. **Show the user `policy-review.md`**, especially the WARN list, and ask for approval. Only after they explicitly approve, run:
+```
+LK claims approve --project PROJECT
+```
+This records approval for exactly the current copy. Any later copy change needs a new review and approval.
+
+### 14. Validate and report
 ```
 LK validate --project PROJECT
 ```
-- Fix every **FAIL**.
+- Fix every **FAIL**. That includes claims, trace, deception, provenance and Gate 3 failures.
 - Fix WARNs too, or explain each remaining one to the user.
 - Run `LK emulator reset --serial S` on each device, and stop the devices you started.
 
@@ -188,9 +232,12 @@ Final message to the user:
   - pasting the video URL into Play;
   - the Data safety form, content rating, target audience, ads, app access and privacy policy declarations.
 - Any warnings left and any assumptions you made.
+- A reminder that the Data safety form, ads declaration and in-app products in Play Console must match the disclosures in the listing.
+
+Never tell the user the app "won't be rejected". Say the assets were checked against the current published policy and that every claim is traced to the build.
 
 ## Script reference
-`LK help` lists every command, and `LK <command> --help` shows its options. Commands: `doctor`, `install`, `analyze`, `options`, `emulator`, `build`, `ui`, `flow`, `render`, `music`, `tts`, `video`, `validate`.
+`LK help` lists every command, and `LK <command> --help` shows its options. Commands: `doctor`, `install`, `analyze`, `options`, `emulator`, `build`, `ui`, `flow`, `render`, `music`, `tts`, `video`, `claims`, `validate`.
 
 ## Output layout
 ```
@@ -200,6 +247,7 @@ play-store-assets/
   screenshots/phone/01.png…  screenshots/tablet7/…  screenshots/tablet10/…
   video/promo.mp4  video/promo.en.srt  video/storyboard.json  video/music.wav  video/cards/
   play-store-listing-details.md  youtube-metadata.md  validation-report.json
-  raw/  (captures, clips, ui dumps)   flows/
+  claims.json  copy-trace.json  policy-review.md
+  raw/  (captures, clips, ui dumps, capture-manifest.json)   flows/
 ```
 `*` is copied from `raw/icon-512.png` once you've verified it.

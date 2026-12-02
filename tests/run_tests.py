@@ -20,7 +20,41 @@ LK = [sys.executable, str(SKILL / "scripts" / "launchkit.py")]
 sys.path.insert(0, str(SKILL / "scripts"))
 from lkcommon import ffmpeg_bin, venv_python  # noqa: E402
 
+sys.path.insert(0, str(SKILL / "scripts" / "device"))
+from devlib import record_capture  # noqa: E402
+
 PASSED, FAILED = [], []
+
+
+def claim(cid, text, kind, captures):
+    return {"id": cid, "text": text, "kind": kind,
+            "evidence": {"code": ["app/src/main/java/com/example/plately/ui/Screens.kt"], "captures": captures},
+            "availability": {"paywalled": False, "requires_account": False, "online_only": False,
+                             "regions_or_devices": None, "beta_or_upcoming": False},
+            "status": "verified", "user_decision": None, "decision_note": ""}
+
+
+def map_trace(ad: Path):
+    """Stand-in for the agent's mapping step: assign each copy unit to claim IDs."""
+    import re
+    p = ad / "copy-trace.json"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    for u in doc["units"]:
+        t, loc = u["text"].lower(), u["location"]
+        if loc.endswith(("tags", "yt_tags")) or re.match(r"^\d\d:\d\d", t) or t in ("plately", "see it in action") \
+                or loc.endswith("app_name") or loc == "youtube:yt_title":
+            u["non_claim"], u["claims"] = True, []
+        elif "subscription" in t:
+            u["claims"] = ["D1"]
+        elif "analytics" in t:
+            u["claims"] = ["D2"]
+        elif "shopping" in t:
+            u["claims"] = ["C1", "C2"] if loc == "listing:short_description" else ["C2"]
+        elif "recipe" in t and "plan" not in t:
+            u["claims"] = ["C3"]
+        else:
+            u["claims"] = ["C1"]
+    p.write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
 
 def lk(*args, expect=0):
@@ -96,14 +130,20 @@ def main():
     for n, sz in (("phone_a", "1080x1920"), ("phone_b", "1080x1920"), ("tablet10_a", "2560x1440")):
         subprocess.check_call([ff, "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size={sz}:rate=30",
                                "-t", "8", "-pix_fmt", "yuv420p", str(ad / "raw" / "clips" / f"{n}.mp4")])
+    # provenance: log the stand-in captures exactly as flow_runner does for real device captures
+    for f in sorted((ad / "raw").glob("*/*.*")):
+        if f.parent.name in ("phone", "tablet7", "tablet10", "clips"):
+            record_capture(ad, f, f.parent.name, "emulator-test", "com.example.plately", "3")
 
     design = json.loads((SKILL / "templates" / "design.example.json").read_text(encoding="utf-8"))
     design["brand"].update(primary="#FF6D3D", secondary="#E0336B", accent="#FFD166")
-    design["feature_graphic"].update(screenshot_1="raw/phone/01.png", screenshot_2="raw/phone/02.png")
+    design["feature_graphic"].update(screenshot_1="raw/phone/01.png", screenshot_2="raw/phone/02.png",
+                                     subline="Recipes and shopping lists in one place")
     design["thumbnail"].update(screenshot_1="raw/phone/01.png", screenshot_2="raw/phone/03.png")
     design["screenshots"] = {
         "phone": [{"src": f"raw/phone/0{i}.png", "caption": c} for i, c in
-                  enumerate(["Your week at a glance", "Shop smarter", "Step-by-step recipes", "Track your habits"], 1)],
+                  enumerate(["Your week at a glance", "Shopping list from your plan", "Step-by-step recipes",
+                             "Plan the whole week"], 1)],
         "tablet7": [{"src": f"raw/tablet7/0{i}.png"} for i in range(1, 5)],
         "tablet10": [{"src": f"raw/tablet10/0{i}.png"} for i in range(1, 5)],
     }
@@ -142,17 +182,19 @@ Plately – Meal Planner
 Plan weekly meals, save recipes and build shopping lists in one place
 <!-- /LK -->
 <!-- LK:full_description -->
-Plately helps busy households plan a week of meals in minutes.
+Plately is a meal planner for households that want to plan a week of meals and keep their recipes in one place.
+Add recipes, drag them onto the days of your week, and Plately builds a shopping list from your plan.
 
 • Weekly planner – drag recipes onto any day.
 • Recipe box – save recipes with ingredients and steps.
-• Smart shopping list – ingredients are grouped by aisle automatically.
+• Shopping list – ingredients from your planned meals are grouped by aisle.
 
 Plately offers an optional subscription for extra planning features. Analytics help us improve the app.
 <!-- /LK -->
 <!-- LK:category -->
 Food & Drink
 <!-- /LK -->
+- **Why:** the core purpose is planning meals and recipes.
 <!-- LK:tags -->
 Meal planner, Recipes, Shopping list
 <!-- /LK -->
@@ -172,8 +214,103 @@ Plan a week of meals in minutes with Plately.
 meal planner, meal planning app, recipe organizer, plately, android app
 <!-- /LK -->
 """, encoding="utf-8")
+    # ---- claims ledger + copy trace (Deceptive Behavior protection)
+    claims = {"claims": [
+        claim("C1", "Plan a week of meals on a calendar", "core",
+              ["raw/phone/01.png", "raw/phone/04.png", "raw/clips/phone_a.mp4", "raw/clips/tablet10_a.mp4"]),
+        claim("C2", "Shopping list built from planned meals", "feature", ["raw/phone/02.png", "raw/phone/03.png"]),
+        claim("C3", "Save recipes with ingredients and steps", "feature", ["raw/phone/03.png", "raw/clips/phone_b.mp4"]),
+        claim("D1", "Optional subscription for extra planning features", "disclosure", ["raw/phone/04.png"]),
+        {**claim("D2", "Anonymous analytics to improve the app", "disclosure", []), "status": "unverified",
+         "user_decision": "keep", "decision_note": "Firebase Analytics in build.gradle; disclosed in Data safety"},
+        {**claim("C4", "Import recipes from websites", "feature", []), "status": "unverified", "user_decision": "drop"},
+    ], "overrides": [], "rights": {"official": None, "brands": {}}}
+    (ad / "claims.json").write_text(json.dumps(claims, indent=2), encoding="utf-8")
+    lk("claims", "extract", "--project", proj)
+    map_trace(ad)
+    lk("claims", "check", "--project", proj)
+    lk("claims", "review", "--project", proj)
+    (PASSED if (ad / "policy-review.md").exists() else FAILED).append("claims:review-written")
+    p = lk("validate", "--project", proj, expect=1)                     # Gate 3 not approved yet
+    (PASSED if "gate3" in p.stdout else FAILED).append("gate3:required")
+    lk("claims", "approve", "--project", proj)
     p = lk("validate", "--project", proj)
     (PASSED if "WARN video" not in p.stdout else FAILED).append("video:length>=30s")
+    (PASSED if "D2" in p.stdout and "kept by user" in p.stdout else FAILED).append("claims:kept-unverified-warns")
+
+    # ---- Deceptive Behavior negative cases: each must FAIL with the expected reason
+    def append_full(text):
+        def f():
+            md = ad / "play-store-listing-details.md"
+            md.write_text(md.read_text(encoding="utf-8").replace("<!-- /LK -->\n<!-- LK:category -->",
+                                                                    text + "\n<!-- /LK -->\n<!-- LK:category -->"),
+                          encoding="utf-8")
+        return f
+
+    def set_full(text):
+        def f():
+            md = ad / "play-store-listing-details.md"
+            s = md.read_text(encoding="utf-8")
+            a, b = s.split("<!-- LK:full_description -->")
+            md.write_text(a + "<!-- LK:full_description -->\n" + text + "\n<!-- /LK -->" + b.split("<!-- /LK -->", 1)[1],
+                          encoding="utf-8")
+        return f
+
+    def edit_json(rel, fn):
+        def f():
+            p = ad / rel
+            d = json.loads(p.read_text(encoding="utf-8"))
+            fn(d)
+            p.write_text(json.dumps(d, indent=2), encoding="utf-8")
+        return f
+
+    def retrace(f):
+        def g():
+            f()
+            lk("claims", "extract", "--project", proj)
+            map_trace(ad)
+        return g
+
+    def touch_png():
+        p = ad / "raw" / "phone" / "01.png"
+        p.write_bytes(p.read_bytes() + b"\0")
+
+    cases = [
+        ("contradiction:billing", retrace(append_full("No subscriptions, we never collect your data.")), "Play Billing"),
+        ("contradiction:privacy", retrace(append_full("No subscriptions, we never collect your data.")), "analytics"),
+        ("disclosure:missing-iap", retrace(set_full(
+            "Plately is a meal planner for households that want to plan a week of meals and keep their recipes "
+            "in one place. Add recipes and drag them onto the days of your week.")), "never discloses"),
+        ("trace:changed-after-trace", edit_json("design.json", lambda d: d["screenshots"]["phone"][0].update(
+            caption="Your whole month at a glance")), "changed since it was traced"),
+        ("claims:undecided", edit_json("claims.json", lambda d: d["claims"][4].update(user_decision=None)),
+         "needs a user decision"),
+        ("provenance:edited-screenshot", touch_png, "modified after capture"),
+        ("impossible:breathalyzer", retrace(edit_json("design.json", lambda d: d["screenshots"]["phone"][1].update(
+            caption="Breathalyzer mode"))), "can't do this"),
+        ("affiliation:official", retrace(append_full("The official app of the National Meal Council.")),
+         "implies official"),
+        ("clarity:buzzwords", retrace(set_full("The ultimate revolutionary seamless powerful app. Amazing.")),
+         "opening is too thin"),
+        ("limits:paywalled-unlabelled", edit_json("claims.json", lambda d: d["claims"][1]["availability"].update(
+            paywalled=True)), "doesn't say so"),
+        ("claims:dropped-used", edit_json("claims.json", lambda d: d["claims"][2].update(
+            status="unverified", user_decision="drop")), "DROPPED"),
+        ("gate3:copy-changed", retrace(append_full("Plan breakfast, lunch and dinner.")), "copy changed after"),
+        ("testimonial", retrace(append_full("\"Best planner I have used\" - Sam")), "testimonial"),
+    ]
+    snap_files = ["play-store-listing-details.md", "design.json", "claims.json", "copy-trace.json",
+                  "raw/phone/01.png", "launchkit-options.json"]
+    for name, mutate, must in cases:
+        saved = {f: (ad / f).read_bytes() for f in snap_files}
+        mutate()
+        p = lk("validate", "--project", proj, expect=1)
+        (PASSED if must in p.stdout else FAILED).append(f"deceptive:{name}")
+        if must not in p.stdout:
+            print(f"   expected '{must}' in output")
+        for f, b in saved.items():
+            (ad / f).write_bytes(b)
+    lk("validate", "--project", proj)  # restored state is clean again
 
     # ---- negative test: must fail
     (ad / "play-store-listing-details.md").write_text("""<!-- LK:app_name -->

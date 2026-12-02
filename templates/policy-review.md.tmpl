@@ -1,0 +1,35 @@
+# Policy review: accuracy and Deceptive Behavior check
+
+> Generated {{DATE}} by `launchkit.py claims review`. **{{N_FAIL}} FAIL · {{N_WARN}} WARN** · {{N_CLAIMS}} claims · {{N_UNITS}} copy units.
+> Google rejects listings that **"misrepresent or do not accurately and clearly describe"** the app's functionality ([Deceptive Behavior policy](https://support.google.com/googleplay/android-developer/answer/9888077)). This review shows that every sentence, caption and video line is backed by the real, submitted build.
+
+## 1. What the app really does (claims ledger)
+{{CLAIMS_TABLE}}
+
+## 2. Where each claim is used (copy trace)
+{{TRACE_TABLE}}
+
+## 3. Must fix (FAIL)
+{{FAILS}}
+
+## 4. Your decision needed (WARN)
+Each item below is allowed only if it is literally true for a brand-new user of the submitted build. Rewrite or remove anything you're unsure about.
+
+{{WARNS}}
+
+## 5. Reviewer pass
+The agent completes this section, acting as a Google Play reviewer who installs the build fresh.
+- [ ] Every screenshot and video scene shows the real, unedited UI of **this** build, with no mock-ups or features from other versions.
+- [ ] Every caption describes what is visible in **that** image or scene.
+- [ ] The first 2 sentences of the full description say plainly what the app does and who it's for.
+- [ ] Every feature mentioned exists on a fresh install, and nothing advertised is beta, hidden or "coming soon".
+- [ ] Paid, account-only, internet-only and region- or device-limited features say so where they're mentioned.
+- [ ] Ads, in-app purchases and subscriptions, account needs and data collection are disclosed, and match the Data safety form.
+- [ ] No implied affiliation (official, government, partner, other brands), no comparisons, no testimonials, no ratings or download counts.
+- [ ] The title and icon match the app the user gets, and the category fits the core purpose.
+
+Reviewer notes:
+- …
+
+## 6. Gate 3: your approval
+After reading this file, tell the agent **"approved"**. It then runs `launchkit.py claims approve`, which records your approval for exactly the current text. `launchkit.py validate` won't pass until then, and any later change to the copy needs a new review.

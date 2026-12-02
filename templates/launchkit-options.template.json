@@ -1,6 +1,8 @@
 {
   "_help": "Every value set to \"ASK\" must be asked to the user on THIS run. Use true/false or the requested value. Generate ONLY what is true.",
   "confirmed_by_user": "ASK",
+  "review_approved_by_user": "PENDING_GATE_3",
+  "_review_help": "Gate 3 (after all assets + copy exist): run `claims review`, show policy-review.md to the user, set true only on their explicit approval. Re-ask after any copy change.",
   "assets": {
     "feature_graphic": "ASK",
     "phone_screenshots": "ASK",

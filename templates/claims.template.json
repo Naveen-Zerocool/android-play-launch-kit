@@ -1,0 +1,50 @@
+{
+  "_help": [
+    "The claims ledger: the ONLY things the listing, captions, video and YouTube text may say.",
+    "Build it from the CODE (step 3). Then add capture evidence (step 8).",
+    "status = verified only when evidence.code AND evidence.captures (real captures logged in raw/capture-manifest.json) exist.",
+    "Anything not verified needs user_decision: keep (with decision_note explaining why it is true) or drop.",
+    "kind: core (primary purpose; at least 1) | feature | benefit | disclosure (ads, purchases, account, data, limits).",
+    "availability flags force the copy that uses this claim to state the limit (Pro, account, internet, region/device).",
+    "beta_or_upcoming = true means it must NOT be advertised at all.",
+    "overrides: only to downgrade a contradiction FAIL with a written, true justification (e.g. ads SDK present but never shown).",
+    "rights: record official/affiliation rights or why a third-party brand mention is an accurate integration."
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Plan a week of meals on a calendar",
+      "kind": "core",
+      "evidence": {"code": ["app/src/main/java/com/example/ui/PlannerScreen.kt"], "captures": ["raw/phone/01_home.png"]},
+      "availability": {"paywalled": false, "requires_account": false, "online_only": false,
+                       "regions_or_devices": null, "beta_or_upcoming": false},
+      "status": "verified",
+      "user_decision": null,
+      "decision_note": ""
+    },
+    {
+      "id": "C2",
+      "text": "Export plans to PDF (Pro)",
+      "kind": "feature",
+      "evidence": {"code": ["app/src/main/java/com/example/export/PdfExporter.kt"], "captures": ["raw/phone/05_export.png"]},
+      "availability": {"paywalled": true, "requires_account": false, "online_only": false,
+                       "regions_or_devices": null, "beta_or_upcoming": false},
+      "status": "verified",
+      "user_decision": null,
+      "decision_note": ""
+    },
+    {
+      "id": "D1",
+      "text": "Optional Pro subscription unlocks export and themes",
+      "kind": "disclosure",
+      "evidence": {"code": ["app/src/main/java/com/example/billing/BillingRepo.kt"], "captures": ["raw/phone/06_paywall.png"]},
+      "availability": {"paywalled": false, "requires_account": false, "online_only": false,
+                       "regions_or_devices": null, "beta_or_upcoming": false},
+      "status": "verified",
+      "user_decision": null,
+      "decision_note": ""
+    }
+  ],
+  "overrides": [],
+  "rights": {"official": null, "brands": {}}
+}

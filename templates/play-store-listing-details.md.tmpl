@@ -2,6 +2,7 @@
 
 > Generated {{DATE}} by android-play-launch-kit. Policy verified live {{POLICY_DATE}}.
 > Text inside `<!-- LK:... -->` blocks is what goes into Play Console. The validator checks those blocks, so keep the markers.
+> Every sentence must trace to a claim in `claims.json` (`launchkit.py claims extract` / `check`). See `references/deceptive-behavior-policy.md`.
 
 ## App name (at most 30 chars)
 **Recommended** ({{N}}/30):
@@ -28,7 +29,14 @@ Alternatives:
 ## Full description (at most 4000 chars)
 ({{N}}/4000)
 <!-- LK:full_description -->
-{{Full description, plain text with line breaks and • bullets}}
+{{Paragraph 1 (at least 25 words): what the app does and who it's for, in plain words from the core claim}}
+
+{{Feature blocks: one per verified or kept claim. Label limits in the same sentence, e.g. "Pro: export to PDF"}}
+
+{{MANDATORY disclosures, matching the code and Data safety form, e.g.:
+Contains ads. / Some features need a Pro subscription (in-app purchase). / Sync needs an account and an internet connection.}}
+
+{{Support contact and privacy policy}}
 <!-- /LK -->
 
 ## Category

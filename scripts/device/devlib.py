@@ -12,6 +12,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lkcommon import die, run, sdk_tool  # noqa: E402
 
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+MANIFEST_NAME = "capture-manifest.json"
+
+
+def sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def record_capture(asset_dir: Path, file: Path, device: str, serial: str, package: str | None,
+                   version_code: str | None):
+    """Append a real device capture to raw/capture-manifest.json (provenance for the validator:
+    store screenshots and video must be unedited captures of the submitted build)."""
+    import json
+    man_path = asset_dir / "raw" / MANIFEST_NAME
+    man = json.loads(man_path.read_text(encoding="utf-8-sig")) if man_path.exists() else {"captures": []}
+    rel = file.resolve().relative_to(asset_dir.resolve()).as_posix()
+    man["captures"] = [c for c in man["captures"] if c["path"] != rel]
+    man["captures"].append({"path": rel, "sha256": sha256(file), "device": device, "serial": serial,
+                            "package": package, "version_code": version_code,
+                            "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    man_path.parent.mkdir(parents=True, exist_ok=True)
+    man_path.write_text(json.dumps(man, indent=2), encoding="utf-8")
 
 
 class Device:
@@ -93,6 +119,13 @@ class Device:
 
     def swipe(self, x1, y1, x2, y2, ms=350):
         self.sh(f"input swipe {x1} {y1} {x2} {y2} {ms}")
+
+    def version_code(self, package: str | None):
+        if not package:
+            return None
+        out = self.sh(f"dumpsys package {package}", check=False)
+        m = re.search(r"versionCode=(\d+)", out)
+        return m.group(1) if m else None
 
     def size(self):
         out = self.sh("wm size")
