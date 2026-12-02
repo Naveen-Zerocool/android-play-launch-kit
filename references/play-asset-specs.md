@@ -1,6 +1,6 @@
 # Google Play and YouTube asset specs (snapshot)
 
-> **Last verified: 2026-11-27.** Sources: [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151), [Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842), [Categories & tags](https://support.google.com/googleplay/android-developer/answer/9859673), [YouTube thumbnails](https://support.google.com/youtube/answer/72431).
+> **Last verified: 2026-12-02.** Sources: [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151), [Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842), [Categories & tags](https://support.google.com/googleplay/android-developer/answer/9859673), [YouTube thumbnails](https://support.google.com/youtube/answer/72431).
 > Re-verify these live on every run (see `scripts/policy/policy_sources.json`). If anything changed, update this file and `scripts/validate/rules.json` together.
 
 Play's own wording: "Requirements" are mandatory, and a listing that fails them can be removed or suspended. Items marked "highly recommended" affect promotion eligibility, meaning featuring and the large-screen surfaces.

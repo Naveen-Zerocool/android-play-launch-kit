@@ -91,7 +91,9 @@ def build_segment(seg, src: Path, dur: float, W: int, H: int, out: Path, cap_png
     typ = seg["type"]
     inputs = []
     if typ == "clip":
-        inputs += ["-ss", seg.get("start", 0), "-t", dur, "-i", src]
+        # No input seek: screenrecord clips are VFR, and -ss would drop the frame that is still
+        # on screen at `start`. fps fills the gaps first, then trim cuts the window (see chain).
+        inputs += ["-i", src]
     else:
         inputs += ["-loop", "1", "-framerate", FPS, "-t", dur, "-i", src]
     if cap_png:
@@ -113,7 +115,10 @@ def build_segment(seg, src: Path, dur: float, W: int, H: int, out: Path, cap_png
             fg_scale = (f"scale={dw * 2}:{dh * 2},zoompan=z='min(1+0.04*on/{frames},1.04)':d=1:"
                         f"x='iw/2-(iw/zoom/2)':y='0':s={dw}x{dh}:fps={FPS}")
         chain = (
-            f"[0:v]fps={FPS},split[a][b];"
+            # screenrecord output is VFR (no frames while the screen is still): hold the last
+            # frame so every segment really lasts `dur`, otherwise the xfade chain truncates.
+            f"[0:v]fps={FPS},trim=start={seg.get('start', 0) if typ == 'clip' else 0},setpts=PTS-STARTPTS,"
+            f"tpad=stop_mode=clone:stop_duration={dur},split[a][b];"
             f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=40:2,"
             f"eq=brightness=-0.08:saturation=1.2[bg];"
             f"[b]{fg_scale},setsar=1[fg];"
