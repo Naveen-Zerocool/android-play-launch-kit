@@ -28,16 +28,24 @@ Google Play indexes the **title**, **short description** and **full description*
   - 4–6 feature blocks, each a short heading line followed by 1–2 sentences or 3–5 bullets.
   - Use plain-text bullets (•) and line breaks. Play shows a limited set of HTML, so don't depend on it.
   - Cover the long-tail terms naturally, using each primary keyword 2–4 times in total.
-- **Disclosure section:** ads, in-app purchases or subscriptions, permissions with the reason for each, offline support, and data handling. These must match the Data safety form.
+- **Disclosure section (mandatory):** ads, in-app purchases or subscriptions, permissions with the reason for each, offline support, and data handling. These must match the Data safety form.
 - **Close:** support contact and privacy policy. "Questions or ideas? Email …" is fine. Don't write "rate us 5 stars".
 - **Localization:** translate rather than just copying the English. Keywords differ by locale.
+
+## 4a. Concrete over clever (Deceptive Behavior)
+Play rejects listings that "misrepresent or do not accurately and clearly describe" the app. Rank and convert with **specific, true** wording:
+- Name the actual function: "Scan receipts and sort expenses by category", not "Revolutionary AI-powered money magic".
+- Promise only what a fresh install does. Prefer "Get reminders before each bill is due" to "Never miss a bill again".
+- Label limits where you mention them: "Pro: export to PDF", "Sync across devices (account required)", "Live rates need an internet connection".
+- No buzzwords standing in for function (seamless, powerful, ultimate, next-gen), no comparisons with other apps, no "official", no testimonials.
+- Every sentence must map to a claim in `claims.json`. See [deceptive-behavior-policy.md](deceptive-behavior-policy.md).
 
 ## 5. Category and tags
 - Pick the category whose top charts hold the apps users would compare yours to. Give one primary choice, one alternative, and a rationale for each.
 - Pick up to 5 tags, only the most obviously relevant. Accessibility tags are allowed if they're true.
 
 ## 6. Conversion assets (affect ranking through install rate)
-- Screenshot 1 carries the core value. The first 3 should show the primary UI. Write captions as benefits ("Never miss a bill"), not features ("Notification module").
+- Screenshot 1 carries the core value. The first 3 should show the primary UI. Write captions as concrete benefits a user can see in that screenshot ("Reminders before each bill is due"), not internal feature names ("Notification module") and not absolute promises ("Never miss a bill again").
 - The feature graphic should have one headline of 5 words or fewer, vibrant colors, and no promo text.
 - The video should show the real app within 10 s and be captioned, since autoplay is muted.
 

@@ -1,30 +1,153 @@
 {
   "_how_to_use": "At the start of EVERY run the agent fetches each URL live (web fetch / browser tool), extracts the facts listed in 'check', compares with references/*.md and scripts/validate/rules.json, updates them (and their 'last verified' dates) when anything changed, and tells the user what changed. If a page can't be fetched, say so and continue with the dated snapshot, clearly flagged.",
   "sources": [
-    {"id": "preview_assets", "url": "https://support.google.com/googleplay/android-developer/answer/9866151",
-     "check": ["icon spec", "feature graphic spec", "phone/tablet/chromebook screenshot specs & counts",
-               "promotion-eligibility recommendations", "preview video rules", "content guidelines (prohibited words/CTAs/imagery)"]},
-    {"id": "metadata_policy", "url": "https://support.google.com/googleplay/android-developer/answer/9898842",
-     "check": ["title length", "description rules", "prohibited terms", "testimonial rules", "image/video rules"]},
-    {"id": "categories_tags", "url": "https://support.google.com/googleplay/android-developer/answer/9859673",
-     "check": ["app categories", "game categories", "tag count & rules"]},
-    {"id": "store_listing_best_practices", "url": "https://support.google.com/googleplay/android-developer/answer/13393723",
-     "check": ["store listing best practices (if page exists)"]},
-    {"id": "policy_center", "url": "https://play.google.com/about/developer-content-policy/",
-     "check": ["any new/updated policy affecting store listing, AI-generated content, impersonation, IP"]},
-    {"id": "play_policy_updates", "url": "https://support.google.com/googleplay/android-developer/announcements/",
-     "check": ["recent policy announcements relevant to listings/assets"]},
-    {"id": "data_safety", "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
-     "check": ["data safety form requirements (for hints in the listing md)"]},
-    {"id": "yt_thumbnails", "url": "https://support.google.com/youtube/answer/72431",
-     "check": ["thumbnail resolution, size, formats, aspect"]},
-    {"id": "yt_upload_specs", "url": "https://support.google.com/youtube/answer/1722171",
-     "check": ["recommended upload encoding settings"]},
-    {"id": "yt_metadata_policy", "url": "https://support.google.com/youtube/answer/2801973",
-     "check": ["spam/deceptive practices: misleading metadata, tag stuffing"]},
-    {"id": "android_emulator", "url": "https://developer.android.com/studio/run/managing-avds",
-     "check": ["current steps to create AVDs (used when guiding the user)"]},
-    {"id": "sdkmanager", "url": "https://developer.android.com/tools/sdkmanager",
-     "check": ["current command-line tools install/usage"]}
+    {
+      "id": "preview_assets",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9866151",
+      "check": [
+        "icon spec",
+        "feature graphic spec",
+        "phone/tablet/chromebook screenshot specs & counts",
+        "promotion-eligibility recommendations",
+        "preview video rules",
+        "content guidelines (prohibited words/CTAs/imagery)"
+      ]
+    },
+    {
+      "id": "metadata_policy",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9898842",
+      "check": [
+        "title length",
+        "description rules",
+        "prohibited terms",
+        "testimonial rules",
+        "image/video rules"
+      ]
+    },
+    {
+      "id": "ai_generated_content",
+      "url": "https://support.google.com/googleplay/android-developer/answer/14094294",
+      "check": [
+        "AI-generated content rules and disclosures"
+      ]
+    },
+    {
+      "id": "intellectual_property",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9899004",
+      "check": [
+        "use of brands, trademarks and copyrighted content in metadata"
+      ]
+    },
+    {
+      "id": "ratings_reviews",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9898684",
+      "check": [
+        "incentivized ratings/reviews"
+      ]
+    },
+    {
+      "id": "minimum_functionality",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9898783",
+      "check": [
+        "apps must provide a stable, useful experience matching the listing"
+      ]
+    },
+    {
+      "id": "impersonation",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9888374",
+      "check": [
+        "implied affiliation, look-alike names and icons, other brands"
+      ]
+    },
+    {
+      "id": "misrepresentation",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9888689",
+      "check": [
+        "misrepresenting primary purpose or ownership"
+      ]
+    },
+    {
+      "id": "deceptive_behavior",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9888077",
+      "check": [
+        "accurate and clear description of functionality",
+        "functionally impossible / prank claims",
+        "geography/device limits must be prominent",
+        "behavior transparency",
+        "'official' and government affiliation"
+      ]
+    },
+    {
+      "id": "categories_tags",
+      "url": "https://support.google.com/googleplay/android-developer/answer/9859673",
+      "check": [
+        "app categories",
+        "game categories",
+        "tag count & rules"
+      ]
+    },
+    {
+      "id": "store_listing_best_practices",
+      "url": "https://support.google.com/googleplay/android-developer/answer/13393723",
+      "check": [
+        "store listing best practices (if page exists)"
+      ]
+    },
+    {
+      "id": "policy_center",
+      "url": "https://play.google.com/about/developer-content-policy/",
+      "check": [
+        "any new/updated policy affecting store listing, AI-generated content, impersonation, IP"
+      ]
+    },
+    {
+      "id": "play_policy_updates",
+      "url": "https://support.google.com/googleplay/android-developer/announcements/",
+      "check": [
+        "recent policy announcements relevant to listings/assets"
+      ]
+    },
+    {
+      "id": "data_safety",
+      "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
+      "check": [
+        "data safety form requirements (for hints in the listing md)"
+      ]
+    },
+    {
+      "id": "yt_thumbnails",
+      "url": "https://support.google.com/youtube/answer/72431",
+      "check": [
+        "thumbnail resolution, size, formats, aspect"
+      ]
+    },
+    {
+      "id": "yt_upload_specs",
+      "url": "https://support.google.com/youtube/answer/1722171",
+      "check": [
+        "recommended upload encoding settings"
+      ]
+    },
+    {
+      "id": "yt_metadata_policy",
+      "url": "https://support.google.com/youtube/answer/2801973",
+      "check": [
+        "spam/deceptive practices: misleading metadata, tag stuffing"
+      ]
+    },
+    {
+      "id": "android_emulator",
+      "url": "https://developer.android.com/studio/run/managing-avds",
+      "check": [
+        "current steps to create AVDs (used when guiding the user)"
+      ]
+    },
+    {
+      "id": "sdkmanager",
+      "url": "https://developer.android.com/tools/sdkmanager",
+      "check": [
+        "current command-line tools install/usage"
+      ]
+    }
   ]
 }

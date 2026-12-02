@@ -17,8 +17,75 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "setup"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "claims"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lkcommon import asset_dir, ffmpeg_bin, read_json, write_json  # noqa: E402
 from options import wants  # noqa: E402
+import claimslib  # noqa: E402
+import deception  # noqa: E402
+
+
+def _sha256(p: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_provenance(r, ad: Path, units):
+    """Store images/video must be built from unedited real captures of the submitted build."""
+    man = read_json(ad / "raw" / "capture-manifest.json") or {"captures": []}
+    by_path = {c["path"]: c for c in man.get("captures", [])}
+    prof = read_json(ad / "app_profile.json") or {}
+    want_vc = str(prof.get("version_code") or "")
+    design = read_json(ad / "design.json") or {}
+    sb = read_json(ad / "video" / "storyboard.json") or {}
+    sources = []  # (where, src)
+    for dev, items in (design.get("screenshots") or {}).items():
+        for i, it in enumerate(items, 1):
+            sources.append((f"screenshots.{dev}[{i}]", it.get("src")))
+    for key in ("feature_graphic", "thumbnail"):
+        for f in ("screenshot_1", "screenshot_2"):
+            if design.get(key, {}).get(f):
+                sources.append((f"{key}.{f}", design[key][f]))
+    for i, s in enumerate(sb.get("segments", [])):
+        if s.get("type") in ("clip", "image"):
+            sources.append((f"video.segments[{i}]", s.get("src")))
+    seen = set()
+    for where, src in sources:
+        if not src or (where, src) in seen:
+            continue
+        seen.add((where, src))
+        p = ad / src
+        c = by_path.get(Path(src).as_posix())
+        if not c:
+            r.fail(f"provenance:{where}", f"{src} is not a logged device capture — store visuals must be real, "
+                                          "unedited captures (use `flow` / `ui`)")
+        elif not p.exists() or _sha256(p) != c["sha256"]:
+            r.fail(f"provenance:{where}", f"{src} was modified after capture (hash mismatch) — recapture it")
+        elif want_vc and c.get("version_code") and str(c["version_code"]) != want_vc:
+            r.warn(f"provenance:{where}", f"{src} captured from versionCode {c['version_code']}, "
+                                          f"project is {want_vc} — recapture from the build you submit")
+    # caption <-> what is on screen
+    claims = claimslib.claim_index(read_json(ad / "claims.json") or {})
+    trace = {u["location"]: u for u in (read_json(ad / "copy-trace.json") or {}).get("units", [])}
+    for dev, items in (design.get("screenshots") or {}).items():
+        for i, it in enumerate(items, 1):
+            for loc, u in trace.items():
+                if loc.startswith(f"screenshots.{dev}[{i}].caption") and u.get("claims"):
+                    shown = any(it.get("src") in claims.get(cid, {}).get("evidence", {}).get("captures", [])
+                                for cid in u["claims"])
+                    if not shown:
+                        r.warn(f"caption:{loc}", f"caption claims {u['claims']} but none lists {it.get('src')} "
+                                                 "as evidence — make sure the caption matches what this shot shows")
+    for i, s in enumerate(sb.get("segments", [])):
+        u = trace.get(f"video.segments[{i}].caption")
+        if u and u.get("claims") and s.get("type") in ("clip", "image") and not any(
+                s.get("src") in claims.get(cid, {}).get("evidence", {}).get("captures", []) for cid in u["claims"]):
+            r.warn(f"caption:video.segments[{i}]", f"caption claims {u['claims']} but none lists {s.get('src')} "
+                                                   "as evidence — make sure the caption matches the scene")
 
 RULES = json.loads((Path(__file__).with_name("rules.json")).read_text(encoding="utf-8"))
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️]")
@@ -236,6 +303,17 @@ def main():
         check_listing(r, ad / "play-store-listing-details.md")
     if wants(opts, "assets.youtube_metadata_md"):
         check_youtube_md(r, ad / "youtube-metadata.md")
+
+    # ---- accuracy: Deceptive Behavior / Misrepresentation protection
+    units = claimslib.check(ad, r)
+    deception.run(ad, r)
+    check_provenance(r, ad, units)
+    if opts.get("review_approved_by_user") is not True:
+        r.fail("gate3", "policy-review.md not approved by the user yet — run `claims review`, show it, "
+                        "and after their explicit OK run `claims approve`")
+    elif opts.get("review_approved_copy") != claimslib.copy_fingerprint(ad):
+        r.fail("gate3", "copy changed after the user approved policy-review.md — re-run `claims review` "
+                        "and get approval again")
 
     fails = [i for i in r.items if i["level"] == "FAIL"]
     warns = [i for i in r.items if i["level"] == "WARN"]

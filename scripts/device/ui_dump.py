@@ -15,8 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from devlib import Device  # noqa: E402
-from lkcommon import asset_dir  # noqa: E402
+from devlib import Device, record_capture  # noqa: E402
+from lkcommon import asset_dir, read_json  # noqa: E402
 
 
 def main():
@@ -27,8 +27,11 @@ def main():
     ap.add_argument("--all", action="store_true", help="list non-interactive nodes too")
     a = ap.parse_args()
     d = Device(a.serial)
-    out = asset_dir(a.project) / "raw" / "ui"
+    ad = asset_dir(a.project)
+    out = ad / "raw" / "ui"
     png = d.screenshot(out / f"{a.label}.png")
+    pkg = (read_json(ad / "app_profile.json") or {}).get("application_id")
+    record_capture(ad, png, "ui", a.serial, pkg, d.version_code(pkg))
     xml = d.dump()
     (out / f"{a.label}.xml").write_text(xml, encoding="utf-8")
     w, h = d.size()

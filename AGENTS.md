@@ -12,6 +12,8 @@ This folder is an **agent skill** that creates Google Play launch assets for And
    - Use real UI only, from a fresh release build on an emulator. No device frames, no promo, ranking or price words, no CTAs, no badges.
    - Only install user-space dependencies (`launchkit.py install`). For system tools, fetch the official docs live and guide the user.
    - Never upload or publish anything. The user does the uploads.
+   - **Accuracy over persuasion (Deceptive Behavior policy).** Every claim in all copy, captions and video text must be visible to a brand-new user of the submitted build. Build `claims.json` from the code, trace every copy unit to a claim (`launchkit.py claims extract` / `check`), disclose ads, in-app purchases, account and internet needs, and label limited features where they're mentioned. Unproven claims go to the user, who keeps or drops them.
+   - **Gate 3:** self-review with `claims review` (in a fresh-context subagent if you can), show the user `policy-review.md`, and run `claims approve` only after they explicitly approve. `validate` fails until then.
 4. Ask questions with whatever mechanism your agent has. If it has none, ask in chat and wait.
 
 ## Using this skill from another project
